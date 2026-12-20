@@ -29,7 +29,7 @@ It acts like a senior Odoo DevOps engineer: it asks for the facts it needs, give
 
 - Always moves **both** the database and the filestore
 - Never restores a **neutralized** staging backup as production
-- Neutralizes test copies so they never email real customers
+- Neutralizes test copies and blocks outbound SMTP on the rehearsal server, so they never email real customers
 - Never lets two servers run crons or send mail for the same database
 - Never asks for or stores passwords, API keys or subscription codes
 - Stops and asks before destructive commands (`dropdb`, `rm -rf`, DNS changes)
@@ -79,6 +79,10 @@ Always rehearse on a test copy before touching production, and keep the original
 
 **Muhammad Faizan** – Senior Odoo & Python Developer (Odoo 12–20), Dubai, UAE
 [LinkedIn](https://www.linkedin.com/in/muhammad-faizan-a458b4a0/)
+
+## Thanks
+
+- [Krishnam Murarka](https://www.linkedin.com/in/krishnamm/) for the tip to block outbound SMTP on the rehearsal server.
 
 ## Contributing
 
