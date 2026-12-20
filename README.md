@@ -1,5 +1,13 @@
 # Odoo Backup & Migration Skill for Claude
 
+![Odoo Backup & Migration](assets/social-preview.png)
+
+![License: MIT](https://img.shields.io/badge/license-MIT-green) ![Odoo 16–20](https://img.shields.io/badge/Odoo-16%E2%80%9320-714B67) ![Claude Skill](https://img.shields.io/badge/Claude-Skill-D97757) ![Works with Claude Code](https://img.shields.io/badge/Claude%20Code-ready-blue)
+
+**Stop losing attachments, sending duplicate emails and breaking crons when you move Odoo.**
+
+[⬇️ Download the skill (.zip)](https://github.com/faizanhnf196-cloud/odoo-backup-migration-skill/releases/latest) · [How to install](#install) · [Helper scripts](#helper-scripts)
+
 A free Claude skill that guides you through **backing up, restoring and migrating Odoo** (database + filestore + addons), especially moving production from **Odoo.sh to an on-premise or self-hosted server**.
 
 It acts like a senior Odoo DevOps engineer: it asks for the facts it needs, gives copy-ready commands with your real names and paths, warns before anything destructive, and finishes with a verification checklist.
@@ -34,6 +42,22 @@ git clone https://github.com/faizanhnf196-cloud/odoo-backup-migration-skill.git
 cp -r odoo-backup-migration-skill/odoo-backup-migration ~/.claude/skills/
 ```
 
+## Helper scripts
+
+Ready-to-use scripts in [`scripts/`](scripts/), used by the skill and usable on their own:
+
+| Script | What it does |
+| --- | --- |
+| [`odoo_backup.sh`](scripts/odoo_backup.sh) | Dumps the database **and** archives the filestore, then verifies both and writes checksums |
+| [`odoo_restore.sh`](scripts/odoo_restore.sh) | Restores into a **new** database (refuses to overwrite), places the filestore and fixes ownership |
+| [`neutralize.sql`](scripts/neutralize.sql) | Makes a **test copy** safe: disables mail servers and crons, resets base URL and database UUID |
+
+```bash
+./scripts/odoo_backup.sh mydb /var/lib/odoo /opt/odoo-backups
+./scripts/odoo_restore.sh mydb_test /opt/odoo-backups/mydb_2026-12-20_0300.dump /opt/odoo-backups/mydb_2026-12-20_0300_filestore.tar.gz
+psql -d mydb_test -f scripts/neutralize.sql   # test copies only, never production
+```
+
 ## Example requests
 
 - "Back up my Odoo 20 database `mydb` on my Ubuntu server."
@@ -49,6 +73,10 @@ Always rehearse on a test copy before touching production, and keep the original
 
 **Muhammad Faizan** – Senior Odoo & Python Developer (Odoo 12–20), Dubai, UAE
 [LinkedIn](https://www.linkedin.com/in/muhammad-faizan-a458b4a0/)
+
+## Contributing
+
+Found a mistake or have a migration tip? Open an issue or a pull request. If this saved you time, please ⭐ the repo so other Odoo developers can find it.
 
 ## License
 
