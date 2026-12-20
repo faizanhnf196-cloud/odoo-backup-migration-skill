@@ -8,6 +8,12 @@
 
 [⬇️ Download the skill (.zip)](https://github.com/faizanhnf196-cloud/odoo-backup-migration-skill/releases/latest) · [How to install](#install) · [Helper scripts](#helper-scripts)
 
+## See it in action
+
+A real chat in Claude: asking it to move a 9 GB Odoo 18 Enterprise database from Odoo.sh to an Ubuntu VPS. Claude loads the skill and returns a step-by-step plan with a rehearsal, a safe cutover and a final checklist.
+
+![Demo: Claude using the odoo-backup-migration skill](assets/odoo-backup-migration-demo.gif)
+
 A free Claude skill that guides you through **backing up, restoring and migrating Odoo** (database + filestore + addons), especially moving production from **Odoo.sh to an on-premise or self-hosted server**.
 
 It acts like a senior Odoo DevOps engineer: it asks for the facts it needs, gives copy-ready commands with your real names and paths, warns before anything destructive, and finishes with a verification checklist.
