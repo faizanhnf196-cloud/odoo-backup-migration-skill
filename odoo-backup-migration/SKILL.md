@@ -23,6 +23,7 @@ If the user already gave something, do not ask again. If the task is a simple ba
 - Always move BOTH the database dump AND the filestore. The database only stores references; attachments and images live in the filestore. Missing filestore = broken images and attachments.
 - For a production move, use the production backup WITHOUT neutralization. Neutralized (staging) copies have mail servers and crons disabled and payments in test mode.
 - For any TEST or staging copy, neutralize it (disable mail servers, fetchmail and crons) so it never emails real customers or runs real jobs.
+- On a rehearsal or test server, also block outbound SMTP at the firewall (ports 25, 465, 587). Neutralizing only switches off mail servers stored in the database; an `smtp_server` line in odoo.conf or a server-level relay would still send mail.
 - Never let two servers run crons or send mail for the same production database at the same time. Agree a cut-off time and stop the old one.
 - Keep the original backup untouched as a rollback point. Never overwrite or drop a database without the user's explicit confirmation of the exact name.
 - Pull large backups server to server over SSH with rsync (resume + checksum), not through a browser download.
@@ -46,14 +47,14 @@ If the user already gave something, do not ask again. If the task is a simple ba
 - Firewall (UFW), PostgreSQL local only.
 
 ### C. Restore / cutover
-1. Rehearse first on a neutralized test copy.
+1. Rehearse first on a neutralized test copy, with outbound SMTP blocked on that server: `sudo ufw deny out 25/tcp`, `sudo ufw deny out 465/tcp`, `sudo ufw deny out 587/tcp`.
 2. Freeze the source at the cut-off time.
 3. Pull the final backup with `rsync -avP --partial --append-verify`, verify checksums.
 4. `systemctl stop odoo`; `createdb -O odoo <db>`; create extensions.
 5. Restore in the background (`gunzip -c dump.sql.gz | psql` or `pg_restore -j 4 --no-owner`).
 6. rsync the filestore into <data_dir>/filestore/<db> and `chown -R odoo:odoo`.
 7. If code changed: `odoo -c /etc/odoo.conf -d <db> -u all --stop-after-init`.
-8. Post-restore: update web.base.url, check mail servers, re-register the Enterprise subscription and unlink the old database, keep services.odoo.com reachable.
+8. Post-restore: update web.base.url, remove the rehearsal SMTP block if this server becomes production (`sudo ufw delete deny out 25/tcp`, same for 465 and 587), check mail servers, re-register the Enterprise subscription and unlink the old database, keep services.odoo.com reachable.
 9. Start Odoo, tail the log, test login, a PDF report, an attachment, an email and one scheduled action.
 10. Switch DNS; keep the source read-only for a few days as fallback.
 11. Set up nightly backups (dump + filestore, off-site, with a test restore).
